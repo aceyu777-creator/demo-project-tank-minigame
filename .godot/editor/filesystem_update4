@@ -1,0 +1,15 @@
+res://scenes/tank/TestTank.tscn
+res://resources/tank/medium_chassis.tres
+res://scripts/tank/TankChassis2D.gd
+res://scripts/tank/WheelSuspension2D.gd
+res://scripts/tank/TankAutoMoveController2D.gd
+res://resources/tank/default_engine.tres
+res://scripts/tank/TankPlayerController2D.gd
+res://scripts/tank/TankProjectile2D.gd
+res://scripts/tank/TankTurret2D.gd
+res://scripts/tank/EnemyTank2D.gd
+res://scripts/tank/TankVariantSwitcher2D.gd
+res://scripts/tank/EnemyWaveSpawner2D.gd
+res://scripts/tank/CameraFollow2D.gd
+res://scripts/tank/TankLevelDirector2D.gd
+res://scripts/tank/TankTemporaryArtSkin2D.gd

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TankChassisConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tank/TankChassisConfig.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+mass = 18400.0
+gravity_scale = 1.35
+suspension_length = 36.0
+default_spring_strength = 185000.0
+default_damping = 36000.0
+max_angular_velocity = 0.95
+stabilization_strength = 120000.0
+air_rotation_damping = 0.94
+side_friction = 0.075
+wheel_count = 5
+wheel_spacing = 24.0
+wheel_start_offset = Vector2(-48, 18)
+chassis_size = Vector2(132, 34)
+track_visual_enabled = true
+debug_draw_enabled = false

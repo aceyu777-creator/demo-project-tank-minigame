@@ -1,0 +1,632 @@
+[gd_scene format=3 uid="uid://b4yigr6ghxw4c"]
+
+[ext_resource type="Script" uid="uid://dlm41x3ghfhew" path="res://scripts/tank/TankChassis2D.gd" id="1_chassis"]
+[ext_resource type="Script" uid="uid://cvmqgj701lkds" path="res://scripts/tank/WheelSuspension2D.gd" id="2_wheel"]
+[ext_resource type="Script" uid="uid://de0601t5vhlyc" path="res://scripts/tank/TankPlayerController2D.gd" id="3_player"]
+[ext_resource type="Script" uid="uid://b7rlafljnhfat" path="res://scripts/tank/TankAutoMoveController2D.gd" id="4_auto"]
+[ext_resource type="Resource" path="res://resources/tank/default_engine.tres" id="5_engine"]
+[ext_resource type="Resource" path="res://resources/tank/medium_chassis.tres" id="6_config"]
+[ext_resource type="Script" uid="uid://bjj6tqxm0h04r" path="res://scripts/tank/CameraFollow2D.gd" id="7_camera"]
+[ext_resource type="Script" uid="uid://btc0lqff73qgb" path="res://scripts/tank/TankTurret2D.gd" id="8_turret"]
+[ext_resource type="Script" uid="uid://cf3ytvg6r6swf" path="res://scripts/tank/DestructibleBlock2D.gd" id="10_block"]
+[ext_resource type="Script" uid="uid://cm4lpyy6ofdx1" path="res://scripts/tank/EnemyTank2D.gd" id="11_enemy"]
+[ext_resource type="Script" uid="uid://cwg340mki82dd" path="res://scripts/tank/EnemyWaveSpawner2D.gd" id="12_enemy_spawner"]
+[ext_resource type="Script" uid="uid://cam686a3w1qo6" path="res://scripts/tank/TankVariantSwitcher2D.gd" id="13_variant_switcher"]
+[ext_resource type="Script" uid="uid://dp23f6kwh5m81" path="res://scripts/tank/TankLevelDirector2D.gd" id="14_level_director"]
+[ext_resource type="Script" uid="uid://br1q7l2e8y5sp" path="res://scripts/tank/TankTemporaryArtSkin2D.gd" id="15_temp_art_skin"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(48, 440)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_concrete"]
+bounce = 0.02
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_building_block"]
+size = Vector2(62, 34)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_building_cap"]
+size = Vector2(92, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(132, 34)
+
+[node name="TestTank" type="Node2D" unique_id=2119459968]
+
+[node name="LevelDirector" type="Node2D" parent="." unique_id=109823714]
+script = ExtResource("14_level_director")
+
+[node name="SkyBackground" type="Polygon2D" parent="." unique_id=918569022]
+z_index = -20
+color = Color(0.36, 0.42, 0.48, 1)
+polygon = PackedVector2Array(-3000, -220, 5000, -220, 5000, 560, -3000, 560)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1746659324]
+position = Vector2(-700, 205)
+zoom = Vector2(1.05, 1.05)
+script = ExtResource("7_camera")
+target_path = NodePath("../TankChassis2D")
+look_ahead = Vector2(0, 35)
+
+[node name="Ground" type="StaticBody2D" parent="." unique_id=624890111]
+
+[node name="FlatFloorCollision" type="CollisionShape2D" parent="Ground" unique_id=403156676]
+visible = false
+disabled = true
+
+[node name="FlatFloorVisual" type="Polygon2D" parent="Ground" unique_id=296423052]
+visible = false
+z_index = 2
+color = Color(0.2, 0.17, 0.12, 1)
+polygon = PackedVector2Array(-2200, 310, -1800, 305, -1400, 308, -1000, 300, -600, 306, -200, 302, 200, 304, 600, 300, 1000, 306, 1400, 302, 1800, 308, 2200, 304, 2600, 306, 3100, 300, 3100, 620, -2200, 620)
+
+[node name="FlatFloorTopLine" type="Line2D" parent="Ground" unique_id=128363142]
+visible = false
+z_index = 3
+points = PackedVector2Array(-2200, 310, -1800, 305, -1400, 308, -1000, 300, -600, 306, -200, 302, 200, 304, 600, 300, 1000, 306, 1400, 302, 1800, 308, 2200, 304, 2600, 306, 3100, 300)
+width = 3.0
+default_color = Color(0.39, 0.5, 0.21, 1)
+
+[node name="HillCollision" type="CollisionPolygon2D" parent="Ground" unique_id=1522100014]
+polygon = PackedVector2Array(-2200, 310, -1800, 305, -1400, 308, -1000, 300, -600, 306, -200, 302, 200, 304, 600, 300, 1000, 306, 1400, 302, 1800, 308, 2200, 304, 2600, 306, 3100, 300, 3100, 620, -2200, 620)
+
+[node name="GroundVisual" type="Polygon2D" parent="Ground" unique_id=164724711]
+z_index = 4
+color = Color(0.23, 0.2, 0.16, 1)
+polygon = PackedVector2Array(-2200, 310, -1800, 305, -1400, 308, -1000, 300, -600, 306, -200, 302, 200, 304, 600, 300, 1000, 306, 1400, 302, 1800, 308, 2200, 304, 2600, 306, 3100, 300, 3100, 620, -2200, 620)
+
+[node name="LeftWall" type="StaticBody2D" parent="." unique_id=1502145161]
+position = Vector2(-2240, 120)
+
+[node name="LeftWallCollision" type="CollisionShape2D" parent="LeftWall" unique_id=647450833]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="LeftWallVisual" type="Polygon2D" parent="LeftWall" unique_id=204204357]
+z_index = 5
+color = Color(0.16, 0.14, 0.12, 1)
+polygon = PackedVector2Array(-24, -220, 24, -220, 24, 220, -24, 220)
+
+[node name="RightWall" type="StaticBody2D" parent="." unique_id=1614119752]
+position = Vector2(3130, 120)
+
+[node name="RightWallCollision" type="CollisionShape2D" parent="RightWall" unique_id=1829641062]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWallVisual" type="Polygon2D" parent="RightWall" unique_id=589695693]
+z_index = 5
+color = Color(0.16, 0.14, 0.12, 1)
+polygon = PackedVector2Array(-24, -220, 24, -220, 24, 220, -24, 220)
+
+[node name="DestructibleBuildings" type="Node2D" parent="." unique_id=1381355024]
+
+[node name="ConcreteBlock_A1" type="RigidBody2D" parent="DestructibleBuildings" unique_id=1239239269]
+position = Vector2(710, 275)
+mass = 450.0
+physics_material_override = SubResource("PhysicsMaterial_concrete")
+linear_damp = 0.08
+angular_damp = 1.4
+script = ExtResource("10_block")
+max_health = 120.0
+particle_color = Color(0.48, 0.46, 0.42, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DestructibleBuildings/ConcreteBlock_A1" unique_id=946221483]
+shape = SubResource("RectangleShape2D_building_block")
+
+[node name="Visual" type="Polygon2D" parent="DestructibleBuildings/ConcreteBlock_A1" unique_id=627296763]
+z_index = 8
+color = Color(0.32, 0.34, 0.33, 1)
+polygon = PackedVector2Array(-31, -17, 31, -17, 31, 17, -31, 17)
+
+[node name="WindowLine" type="Line2D" parent="DestructibleBuildings/ConcreteBlock_A1" unique_id=780940865]
+z_index = 9
+points = PackedVector2Array(-16, -7, -5, -7, 8, -7, 19, -7, -16, 7, -5, 7, 8, 7, 19, 7)
+width = 2.0
+default_color = Color(0.12, 0.17, 0.18, 1)
+
+[node name="ConcreteBlock_A2" type="RigidBody2D" parent="DestructibleBuildings" unique_id=342893473]
+position = Vector2(710, 241)
+mass = 450.0
+physics_material_override = SubResource("PhysicsMaterial_concrete")
+linear_damp = 0.08
+angular_damp = 1.4
+script = ExtResource("10_block")
+max_health = 120.0
+particle_color = Color(0.48, 0.46, 0.42, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DestructibleBuildings/ConcreteBlock_A2" unique_id=1321521026]
+shape = SubResource("RectangleShape2D_building_block")
+
+[node name="Visual" type="Polygon2D" parent="DestructibleBuildings/ConcreteBlock_A2" unique_id=1684952461]
+z_index = 8
+color = Color(0.36, 0.37, 0.35, 1)
+polygon = PackedVector2Array(-31, -17, 31, -17, 31, 17, -31, 17)
+
+[node name="ConcreteBlock_A3" type="RigidBody2D" parent="DestructibleBuildings" unique_id=1106713597]
+position = Vector2(710, 207)
+mass = 520.0
+physics_material_override = SubResource("PhysicsMaterial_concrete")
+linear_damp = 0.08
+angular_damp = 1.4
+script = ExtResource("10_block")
+max_health = 90.0
+particle_color = Color(0.48, 0.46, 0.42, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DestructibleBuildings/ConcreteBlock_A3" unique_id=98736951]
+shape = SubResource("RectangleShape2D_building_cap")
+
+[node name="Visual" type="Polygon2D" parent="DestructibleBuildings/ConcreteBlock_A3" unique_id=906569254]
+z_index = 8
+color = Color(0.28, 0.3, 0.3, 1)
+polygon = PackedVector2Array(-46, -14, 46, -14, 46, 14, -46, 14)
+
+[node name="ConcreteBlock_B1" type="RigidBody2D" parent="DestructibleBuildings" unique_id=1759131332]
+position = Vector2(1510, 232)
+mass = 560.0
+physics_material_override = SubResource("PhysicsMaterial_concrete")
+linear_damp = 0.08
+angular_damp = 1.4
+script = ExtResource("10_block")
+max_health = 150.0
+particle_color = Color(0.42, 0.39, 0.35, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DestructibleBuildings/ConcreteBlock_B1" unique_id=2018340371]
+shape = SubResource("RectangleShape2D_building_block")
+
+[node name="Visual" type="Polygon2D" parent="DestructibleBuildings/ConcreteBlock_B1" unique_id=506199504]
+z_index = 8
+color = Color(0.27, 0.28, 0.27, 1)
+polygon = PackedVector2Array(-31, -17, 31, -17, 31, 17, -31, 17)
+
+[node name="ConcreteBlock_B2" type="RigidBody2D" parent="DestructibleBuildings" unique_id=1237815875]
+position = Vector2(1572, 215)
+mass = 560.0
+physics_material_override = SubResource("PhysicsMaterial_concrete")
+linear_damp = 0.08
+angular_damp = 1.4
+script = ExtResource("10_block")
+max_health = 150.0
+particle_color = Color(0.42, 0.39, 0.35, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DestructibleBuildings/ConcreteBlock_B2" unique_id=1405444499]
+shape = SubResource("RectangleShape2D_building_block")
+
+[node name="Visual" type="Polygon2D" parent="DestructibleBuildings/ConcreteBlock_B2" unique_id=1654495347]
+z_index = 8
+color = Color(0.31, 0.31, 0.29, 1)
+polygon = PackedVector2Array(-31, -17, 31, -17, 31, 17, -31, 17)
+
+[node name="ConcreteBlock_B3" type="RigidBody2D" parent="DestructibleBuildings" unique_id=1875046253]
+position = Vector2(1541, 181)
+mass = 620.0
+physics_material_override = SubResource("PhysicsMaterial_concrete")
+linear_damp = 0.08
+angular_damp = 1.4
+script = ExtResource("10_block")
+max_health = 110.0
+particle_color = Color(0.42, 0.39, 0.35, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DestructibleBuildings/ConcreteBlock_B3" unique_id=498883706]
+shape = SubResource("RectangleShape2D_building_cap")
+
+[node name="Visual" type="Polygon2D" parent="DestructibleBuildings/ConcreteBlock_B3" unique_id=180853908]
+z_index = 8
+color = Color(0.22, 0.24, 0.23, 1)
+polygon = PackedVector2Array(-46, -14, 46, -14, 46, 14, -46, 14)
+
+[node name="Bunker_C1" type="RigidBody2D" parent="DestructibleBuildings" unique_id=1582970063]
+position = Vector2(2320, 230)
+mass = 850.0
+physics_material_override = SubResource("PhysicsMaterial_concrete")
+linear_damp = 0.1
+angular_damp = 1.7
+script = ExtResource("10_block")
+max_health = 260.0
+particle_color = Color(0.33, 0.31, 0.28, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DestructibleBuildings/Bunker_C1" unique_id=223723163]
+shape = SubResource("RectangleShape2D_building_cap")
+
+[node name="Visual" type="Polygon2D" parent="DestructibleBuildings/Bunker_C1" unique_id=1521795446]
+z_index = 8
+color = Color(0.2, 0.2, 0.18, 1)
+polygon = PackedVector2Array(-46, -14, 46, -14, 46, 14, -46, 14)
+
+[node name="EnemyVehicles" type="Node2D" parent="." unique_id=1404543084]
+script = ExtResource("12_enemy_spawner")
+enemy_count = 0
+start_position = Vector2(-2050, 256)
+
+[node name="EnemyTank_01" type="RigidBody2D" parent="EnemyVehicles" unique_id=1646695354]
+position = Vector2(-1820, 260)
+mass = 18400.0
+gravity_scale = 1.25
+linear_damp = 0.018
+angular_damp = 3.2
+script = ExtResource("11_enemy")
+drive_force = 1500000.0
+max_speed = 112.0
+fire_cooldown = 1.65
+projectile_mass = 24.0
+projectile_speed = 820.0
+armor_health = 320.0
+armor_thickness = 52.0
+hull_color = Color(0.34, 0.18, 0.15, 1)
+turret_color = Color(0.48, 0.22, 0.17, 1)
+
+[node name="EnemyTank_02" type="RigidBody2D" parent="EnemyVehicles" unique_id=760324674]
+position = Vector2(-1640, 258)
+mass = 38000.0
+gravity_scale = 1.25
+linear_damp = 0.016
+angular_damp = 4.0
+script = ExtResource("11_enemy")
+drive_force = 2600000.0
+max_speed = 100.0
+armor_health = 430.0
+armor_thickness = 72.0
+hull_color = Color(0.29, 0.17, 0.14, 1)
+turret_color = Color(0.42, 0.21, 0.16, 1)
+
+[node name="EnemyTank_03" type="RigidBody2D" parent="EnemyVehicles" unique_id=1092246068]
+position = Vector2(-1450, 256)
+mass = 69800.0
+gravity_scale = 1.25
+linear_damp = 0.014
+angular_damp = 5.0
+script = ExtResource("11_enemy")
+drive_force = 4200000.0
+max_speed = 88.0
+fire_cooldown = 3.0
+projectile_mass = 58.0
+projectile_speed = 680.0
+armor_health = 620.0
+armor_thickness = 95.0
+hull_color = Color(0.24, 0.15, 0.13, 1)
+turret_color = Color(0.36, 0.18, 0.14, 1)
+
+[node name="TankChassis2D" type="RigidBody2D" parent="." unique_id=1846363383]
+z_index = 16
+position = Vector2(-760, 255)
+mass = 18400.0
+gravity_scale = 1.35
+linear_damp = 0.018
+angular_damp = 3.4
+script = ExtResource("1_chassis")
+engine_stats = ExtResource("5_engine")
+chassis_config = ExtResource("6_config")
+boost_power_multiplier = 2.15
+boost_max_speed_multiplier = 2.45
+rpm_rise_rate = 68000.0
+rpm_fall_rate = 26000.0
+track_speed_at_drive_rpm = 360.0
+track_visual_rpm_bias = 0.88
+direction_change_speed_threshold = 70.0
+reverse_drive_brake_multiplier = 0.5
+throttle_response_when_reversing = 1.0
+track_teeth_color = Color(0.11, 0.115, 0.11, 1)
+track_slack = 8.0
+track_bottom_slack = 3.0
+slip_force_loss = 0.32
+slip_track_scroll_boost = 420.0
+brake_track_lock_threshold = 0.15
+brake_slide_friction = 0.045
+idle_shake_strength = 0.55
+throttle_shake_strength = 2.4
+boost_shake_strength = 3.2
+slip_shake_strength = 2.0
+rpm_shake_strength = 4.2
+engine_shake_frequency = 38.0
+engine_physics_shake_force = 36.0
+road_spring_color = Color(0.25098, 0.188235, 0.101961, 1)
+exhaust_smoke_color = Color(0.16, 0.16, 0.15, 0.78)
+exhaust_spawn_rate_idle = 10.0
+exhaust_spawn_rate_high_rpm = 58.0
+exhaust_particle_lifetime = 0.95
+dust_color = Color(0.38, 0.32, 0.22, 0.72)
+gravel_color = Color(0.16, 0.13, 0.1, 1)
+dust_spawn_rate = 38.0
+gravel_spawn_rate = 18.0
+track_effect_speed_threshold = 30.0
+engine_hold_force = 780000.0
+engine_hold_angular_damping = 52000.0
+track_rolling_drag_rate = 0.92
+drivetrain_engine_brake_rate = 4.4
+drivetrain_reverse_brake_rate = 3.2
+track_static_grip_speed = 12.0
+track_static_grip_rate = 10.0
+armor_max_health = 1500.0
+front_armor = 220.0
+side_armor = 125.0
+rear_armor = 80.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TankChassis2D" unique_id=1128543802]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="BodyVisual" type="Node2D" parent="TankChassis2D" unique_id=1781245311]
+scale = Vector2(-1, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="TankChassis2D/BodyVisual" unique_id=307004357]
+visible = false
+
+[node name="BodyBlock" type="Polygon2D" parent="TankChassis2D/BodyVisual" unique_id=1539935221]
+color = Color(0.22, 0.35, 0.22, 1)
+polygon = PackedVector2Array(-66, -22, 54, -22, 66, -10, 62, 8, -64, 8, -70, -4)
+
+[node name="BodyHighlight" type="Polygon2D" parent="TankChassis2D/BodyVisual" unique_id=841469716]
+color = Color(0.35, 0.48, 0.28, 1)
+polygon = PackedVector2Array(-56, -18, 44, -18, 54, -10, -62, -8)
+
+[node name="ArmorPlate" type="Polygon2D" parent="TankChassis2D/BodyVisual" unique_id=423565615]
+color = Color(0.14, 0.22, 0.15, 1)
+polygon = PackedVector2Array(-64, -12, -42, -20, -38, 8, -66, 6)
+
+[node name="SideArmorSkirt" type="Polygon2D" parent="TankChassis2D/BodyVisual" unique_id=2068502899]
+color = Color(0.12, 0.19, 0.13, 1)
+polygon = PackedVector2Array(-58, -2, 58, -2, 62, 8, -62, 8)
+
+[node name="ExhaustPort" type="Node2D" parent="TankChassis2D/BodyVisual" unique_id=1809978023]
+position = Vector2(-60, -14)
+
+[node name="Pipe" type="Polygon2D" parent="TankChassis2D/BodyVisual/ExhaustPort" unique_id=355570648]
+color = Color(0.035, 0.04, 0.035, 1)
+polygon = PackedVector2Array(-6, -3, 4, -3, 6, 2, -5, 3)
+
+[node name="Opening" type="Polygon2D" parent="TankChassis2D/BodyVisual/ExhaustPort" unique_id=1767769661]
+color = Color(0.01, 0.012, 0.01, 1)
+polygon = PackedVector2Array(-7, -4, -3, -3, -2, 2, -7, 4)
+
+[node name="TurretSystem" type="Node2D" parent="TankChassis2D" unique_id=1760867155]
+z_index = 12
+position = Vector2(0, -34)
+script = ExtResource("8_turret")
+recoil_momentum_scale = 2.0
+main_projectile_speed = 1650.0
+main_barrel_kickback = 14.0
+manual_aim_speed = 1.5
+
+[node name="TurretVisual" type="Node2D" parent="TankChassis2D/TurretSystem" unique_id=890770262]
+scale = Vector2(-1, 1)
+
+[node name="TurretBody" type="Polygon2D" parent="TankChassis2D/TurretSystem/TurretVisual" unique_id=1646438904]
+color = Color(0.48, 0.68, 0.38, 1)
+polygon = PackedVector2Array(-22.4, 8, -17.6, -12, 17.6, -13, 27.2, -3, 22.4, 9, -19.2, 11)
+
+[node name="TurretHighlight" type="Polygon2D" parent="TankChassis2D/TurretSystem/TurretVisual" unique_id=362514177]
+color = Color(0.64, 0.82, 0.48, 1)
+polygon = PackedVector2Array(-15.2, -9, 12.8, -10, 20, -4, -19.2, 0)
+
+[node name="MainCannonPivot" type="Node2D" parent="TankChassis2D/TurretSystem/TurretVisual" unique_id=755262345]
+position = Vector2(28, -5)
+
+[node name="MainBarrel" type="Node2D" parent="TankChassis2D/TurretSystem/TurretVisual/MainCannonPivot" unique_id=1230989678]
+
+[node name="MainTube" type="Polygon2D" parent="TankChassis2D/TurretSystem/TurretVisual/MainCannonPivot/MainBarrel" unique_id=1282039948]
+color = Color(0.84, 0.9, 0.9, 1)
+polygon = PackedVector2Array(-3, -3.5, 18.6, -3.5, 19.8, 0, 18.6, 3.5, -3, 3.5)
+
+[node name="MainShadow" type="Polygon2D" parent="TankChassis2D/TurretSystem/TurretVisual/MainCannonPivot/MainBarrel" unique_id=635984953]
+color = Color(0.44, 0.5, 0.48, 1)
+polygon = PackedVector2Array(-3, 1.5, 18, 1.5, 19.2, 3.5, -3, 3.5)
+
+[node name="MainBore" type="Polygon2D" parent="TankChassis2D/TurretSystem/TurretVisual/MainCannonPivot/MainBarrel" unique_id=2076805875]
+color = Color(0.02, 0.025, 0.02, 1)
+polygon = PackedVector2Array(18, -4.5, 20.4, -3.5, 21, 0, 20.4, 3.5, 18, 4.5)
+
+[node name="MainMuzzle" type="Node2D" parent="TankChassis2D/TurretSystem/TurretVisual/MainCannonPivot/MainBarrel" unique_id=1927849884]
+position = Vector2(21, 0)
+
+[node name="MachineGunPivot" type="Node2D" parent="TankChassis2D/TurretSystem/TurretVisual" unique_id=107552859]
+position = Vector2(3, -17)
+rotation = -0.22
+
+[node name="MachineGun" type="Node2D" parent="TankChassis2D/TurretSystem/TurretVisual/MachineGunPivot" unique_id=1035434353]
+
+[node name="MachineTube" type="Polygon2D" parent="TankChassis2D/TurretSystem/TurretVisual/MachineGunPivot/MachineGun" unique_id=153145213]
+color = Color(0.01, 0.01, 0.009, 1)
+polygon = PackedVector2Array(-2, -1.7, 45, -1.7, 45, 1.7, -2, 1.7)
+
+[node name="MachineMount" type="Polygon2D" parent="TankChassis2D/TurretSystem/TurretVisual/MachineGunPivot/MachineGun" unique_id=671555716]
+color = Color(0.025, 0.025, 0.022, 1)
+polygon = PackedVector2Array(-6, -4, 4, -4, 4, 4, -6, 4)
+
+[node name="MachineMuzzle" type="Node2D" parent="TankChassis2D/TurretSystem/TurretVisual/MachineGunPivot/MachineGun" unique_id=133701561]
+position = Vector2(46, 0)
+
+[node name="SecondaryLauncher" type="Node2D" parent="TankChassis2D/TurretSystem/TurretVisual" unique_id=1436292153]
+position = Vector2(-27, -18)
+rotation = -0.18
+
+[node name="LauncherTube" type="Polygon2D" parent="TankChassis2D/TurretSystem/TurretVisual/SecondaryLauncher" unique_id=745117097]
+color = Color(0.42, 0.04, 0.05, 1)
+polygon = PackedVector2Array(-9, -9, 13, -9, 13, 9, -9, 9)
+
+[node name="LauncherHighlight" type="Polygon2D" parent="TankChassis2D/TurretSystem/TurretVisual/SecondaryLauncher" unique_id=199271106]
+color = Color(0.68, 0.12, 0.1, 1)
+polygon = PackedVector2Array(-6, -6, 9, -6, 9, -1, -6, -1)
+
+[node name="SecondaryMuzzle" type="Node2D" parent="TankChassis2D/TurretSystem/TurretVisual/SecondaryLauncher" unique_id=1054150953]
+position = Vector2(15, 0)
+
+[node name="SuspensionPoints" type="Node2D" parent="TankChassis2D" unique_id=1073913297]
+
+[node name="IdlerWheel" type="Node2D" parent="TankChassis2D/SuspensionPoints" unique_id=1385597102]
+position = Vector2(-48, 18)
+script = ExtResource("2_wheel")
+wheel_role = 0
+wheel_radius = 14.0
+drive_factor = 0.15
+visual_height_offset = -20.0
+min_visual_extension = 18.0
+
+[node name="RayCast2D" type="RayCast2D" parent="TankChassis2D/SuspensionPoints/IdlerWheel" unique_id=439593092]
+target_position = Vector2(0, 43)
+
+[node name="WheelVisual" type="Polygon2D" parent="TankChassis2D/SuspensionPoints/IdlerWheel" unique_id=330194642]
+color = Color(0.05, 0.22, 0.12, 1)
+polygon = PackedVector2Array(14, 0, 9.9, 9.9, 0, 14, -9.9, 9.9, -14, 0, -9.9, -9.9, 0, -14, 9.9, -9.9)
+
+[node name="WheelSpoke" type="Line2D" parent="TankChassis2D/SuspensionPoints/IdlerWheel/WheelVisual" unique_id=80971407]
+points = PackedVector2Array(-11, 0, 11, 0)
+width = 2.0
+default_color = Color(0.55, 0.72, 0.36, 1)
+
+[node name="ReturnRoller_01" type="Node2D" parent="TankChassis2D/SuspensionPoints" unique_id=767758972]
+position = Vector2(-16, 9)
+script = ExtResource("2_wheel")
+wheel_role = 2
+wheel_radius = 5.0
+drive_factor = 0.0
+
+[node name="WheelVisual" type="Polygon2D" parent="TankChassis2D/SuspensionPoints/ReturnRoller_01" unique_id=1331610303]
+color = Color(0.05, 0.22, 0.12, 1)
+polygon = PackedVector2Array(5, 0, 3.54, 3.54, 0, 5, -3.54, 3.54, -5, 0, -3.54, -3.54, 0, -5, 3.54, -3.54)
+
+[node name="WheelSpoke" type="Line2D" parent="TankChassis2D/SuspensionPoints/ReturnRoller_01/WheelVisual" unique_id=63247715]
+points = PackedVector2Array(-4, 0, 4, 0)
+width = 1.5
+default_color = Color(0.55, 0.72, 0.36, 1)
+
+[node name="RoadWheel_01" type="Node2D" parent="TankChassis2D/SuspensionPoints" unique_id=2104683980]
+position = Vector2(-24, 18)
+script = ExtResource("2_wheel")
+suspension_length_scale = 1.35
+spring_strength_scale = 0.9
+visual_compression_scale = 1.05
+wheel_radius = 9.0
+drive_factor = 0.55
+min_visual_extension = 16.0
+max_visual_extension = 30.0
+
+[node name="RayCast2D" type="RayCast2D" parent="TankChassis2D/SuspensionPoints/RoadWheel_01" unique_id=499558014]
+target_position = Vector2(0, 55)
+
+[node name="WheelVisual" type="Polygon2D" parent="TankChassis2D/SuspensionPoints/RoadWheel_01" unique_id=1427938805]
+color = Color(0.05, 0.22, 0.12, 1)
+polygon = PackedVector2Array(9, 0, 6.36, 6.36, 0, 9, -6.36, 6.36, -9, 0, -6.36, -6.36, 0, -9, 6.36, -6.36)
+
+[node name="WheelSpoke" type="Line2D" parent="TankChassis2D/SuspensionPoints/RoadWheel_01/WheelVisual" unique_id=46582759]
+points = PackedVector2Array(-7, 0, 7, 0)
+width = 2.0
+default_color = Color(0.55, 0.72, 0.36, 1)
+
+[node name="RoadWheel_02" type="Node2D" parent="TankChassis2D/SuspensionPoints" unique_id=343258447]
+position = Vector2(0, 18)
+script = ExtResource("2_wheel")
+suspension_length_scale = 1.42
+spring_strength_scale = 0.85
+damping_scale = 1.05
+visual_compression_scale = 1.08
+wheel_radius = 9.0
+drive_factor = 0.55
+min_visual_extension = 16.0
+max_visual_extension = 30.0
+
+[node name="RayCast2D" type="RayCast2D" parent="TankChassis2D/SuspensionPoints/RoadWheel_02" unique_id=607399889]
+target_position = Vector2(0, 58)
+
+[node name="WheelVisual" type="Polygon2D" parent="TankChassis2D/SuspensionPoints/RoadWheel_02" unique_id=459213231]
+color = Color(0.05, 0.22, 0.12, 1)
+polygon = PackedVector2Array(9, 0, 6.36, 6.36, 0, 9, -6.36, 6.36, -9, 0, -6.36, -6.36, 0, -9, 6.36, -6.36)
+
+[node name="WheelSpoke" type="Line2D" parent="TankChassis2D/SuspensionPoints/RoadWheel_02/WheelVisual" unique_id=370298567]
+points = PackedVector2Array(-7, 0, 7, 0)
+width = 2.0
+default_color = Color(0.55, 0.72, 0.36, 1)
+
+[node name="RoadWheel_03" type="Node2D" parent="TankChassis2D/SuspensionPoints" unique_id=2139536994]
+position = Vector2(24, 18)
+script = ExtResource("2_wheel")
+suspension_length_scale = 1.35
+spring_strength_scale = 0.9
+visual_compression_scale = 1.05
+wheel_radius = 9.0
+drive_factor = 0.55
+min_visual_extension = 16.0
+max_visual_extension = 30.0
+
+[node name="RayCast2D" type="RayCast2D" parent="TankChassis2D/SuspensionPoints/RoadWheel_03" unique_id=626549386]
+target_position = Vector2(0, 55)
+
+[node name="WheelVisual" type="Polygon2D" parent="TankChassis2D/SuspensionPoints/RoadWheel_03" unique_id=343854380]
+position = Vector2(0, 2)
+color = Color(0.05, 0.22, 0.12, 1)
+polygon = PackedVector2Array(9, 0, 6.36, 6.36, 0, 9, -6.36, 6.36, -9, 0, -6.36, -6.36, 0, -9, 6.36, -6.36)
+
+[node name="WheelSpoke" type="Line2D" parent="TankChassis2D/SuspensionPoints/RoadWheel_03/WheelVisual" unique_id=473536344]
+points = PackedVector2Array(-7, 0, 7, 0)
+width = 2.0
+default_color = Color(0.55, 0.72, 0.36, 1)
+
+[node name="ReturnRoller_02" type="Node2D" parent="TankChassis2D/SuspensionPoints" unique_id=795543095]
+position = Vector2(26, 9)
+script = ExtResource("2_wheel")
+wheel_role = 2
+wheel_radius = 5.0
+drive_factor = 0.0
+
+[node name="WheelVisual" type="Polygon2D" parent="TankChassis2D/SuspensionPoints/ReturnRoller_02" unique_id=825469739]
+color = Color(0.05, 0.22, 0.12, 1)
+polygon = PackedVector2Array(5, 0, 3.54, 3.54, 0, 5, -3.54, 3.54, -5, 0, -3.54, -3.54, 0, -5, 3.54, -3.54)
+
+[node name="WheelSpoke" type="Line2D" parent="TankChassis2D/SuspensionPoints/ReturnRoller_02/WheelVisual" unique_id=957422782]
+points = PackedVector2Array(-4, 0, 4, 0)
+width = 1.5
+default_color = Color(0.55, 0.72, 0.36, 1)
+
+[node name="DriveSprocket" type="Node2D" parent="TankChassis2D/SuspensionPoints" unique_id=224524221]
+position = Vector2(54, 16)
+script = ExtResource("2_wheel")
+wheel_role = 3
+wheel_radius = 15.0
+visual_height_offset = -24.0
+min_visual_extension = 22.0
+
+[node name="RayCast2D" type="RayCast2D" parent="TankChassis2D/SuspensionPoints/DriveSprocket" unique_id=80102057]
+target_position = Vector2(0, 58)
+
+[node name="WheelVisual" type="Polygon2D" parent="TankChassis2D/SuspensionPoints/DriveSprocket" unique_id=515941298]
+color = Color(0.05, 0.22, 0.12, 1)
+polygon = PackedVector2Array(15, 0, 10.63, 4.4, 10.61, 10.61, 4.4, 10.63, 0, 15, -4.4, 10.63, -10.61, 10.61, -10.63, 4.4, -15, 0, -10.63, -4.4, -10.61, -10.61, -4.4, -10.63, 0, -15, 4.4, -10.63, 10.61, -10.61, 10.63, -4.4)
+
+[node name="WheelSpoke" type="Line2D" parent="TankChassis2D/SuspensionPoints/DriveSprocket/WheelVisual" unique_id=347144227]
+points = PackedVector2Array(-12, 0, 12, 0)
+width = 3.0
+default_color = Color(0.55, 0.72, 0.36, 1)
+
+[node name="TrackVisual" type="Node2D" parent="TankChassis2D" unique_id=1323372220]
+
+[node name="TrackFill" type="Polygon2D" parent="TankChassis2D/TrackVisual" unique_id=1206766971]
+z_index = -2
+color = Color(0.095, 0.098, 0.095, 0.92)
+
+[node name="TrackOutline" type="Line2D" parent="TankChassis2D/TrackVisual" unique_id=763903807]
+z_index = -1
+width = 8.0
+default_color = Color(0.12, 0.12, 0.115, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="LowerTrackLine" type="Line2D" parent="TankChassis2D/TrackVisual" unique_id=1218667420]
+width = 3.0
+default_color = Color(0.18, 0.18, 0.17, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="TrackSprite" type="Sprite2D" parent="TankChassis2D/TrackVisual" unique_id=1436229303]
+visible = false
+
+[node name="DebugDraw" type="Node2D" parent="TankChassis2D" unique_id=1030630217]
+
+[node name="TankPlayerController2D" type="Node" parent="TankChassis2D" unique_id=481324814]
+script = ExtResource("3_player")
+
+[node name="TankAutoMoveController2D" type="Node" parent="TankChassis2D" unique_id=913605317]
+script = ExtResource("4_auto")
+enable_auto_move = false
+
+[node name="TankVariantSwitcher2D" type="Node" parent="TankChassis2D" unique_id=1770488341]
+script = ExtResource("13_variant_switcher")
+
+[node name="TankTemporaryArtSkin2D" type="Node" parent="TankChassis2D" unique_id=2044180921]
+script = ExtResource("15_temp_art_skin")
